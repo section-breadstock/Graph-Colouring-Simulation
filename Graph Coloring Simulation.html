@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Graph Coloring Simulation – Interactive Mode</title>
+  <style>
+    /* Global Reset & Layout */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f6f9fc, #e9eff5);
+      color: #333;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    
+    /* Header Styling */
+    h1 {
+      margin: 30px 0;
+      font-size: 2.5rem;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.15);
+      color: #2c3e50;
+    }
+    
+    /* Container for simulation */
+    .container {
+      width: 95%;
+      max-width: 1200px;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      margin-bottom: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    /* Controls styling - horizontally spaced */
+    .controls-section {
+      background: #f9f9f9;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+    }
+    
+    #controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    
+    label {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    
+    input[type="number"] {
+      padding: 12px 15px;
+      font-size: 1rem;
+      width: 100px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      outline: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    input[type="number"]:focus {
+      border-color: #4CAF50;
+      box-shadow: 0 0 0 3px rgba(76,175,80,0.2);
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    
+    button {
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      background-color: #4CAF50;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      background-color: #45a049;
+      box-shadow: 0 6px 8px rgba(0,0,0,0.2);
+    }
+    
+    button:active {
+      transform: translateY(1px);
+    }
+    
+    button:disabled {
+      background-color: #a0a0a0;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    #generateButton {
+      background-color: #2196F3;
+    }
+    
+    #generateButton:hover {
+      background-color: #0b7dda;
+    }
+    
+    #resetButton {
+      background-color: #ff9800;
+    }
+    
+    #resetButton:hover {
+      background-color: #e68a00;
+    }
+    
+    /* Description styling above the graph */
+    #instructions {
+      background: #f1f4f8;
+      padding: 20px 25px;
+      border-left: 5px solid #4CAF50;
+      border-radius: 0 10px 10px 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      text-align: left;
+      font-family: 'Georgia', serif;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    
+    #instructions h3 {
+      margin-bottom: 10px;
+      color: #2c3e50;
+    }
+    
+    #instructions ul {
+      margin-left: 20px;
+      list-style-type: disc;
+    }
+    
+    #instructions li {
+      margin-bottom: 8px;
+    }
+    
+    /* Canvas Container */
+    .canvas-container {
+      position: relative;
+      margin: 30px 0;
+      width: 100%;
+    }
+
+    /* Canvas Styling */
+    canvas {
+      background: #fff;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      display: block;
+      margin: 0 auto;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      cursor: grab;
+      width: 100%;
+      max-width: 1000px;
+      height: 600px;
+    }
+    
+    canvas:active {
+      cursor: grabbing;
+    }
+    
+    /* Color Counter Styling */
+    #colorCount {
+      font-size: 1.4rem;
+      font-weight: bold;
+      margin: 15px auto;
+      text-align: center;
+      color: #333;
+      padding: 10px;
+      background: #f5f5f5;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    /* Status Message */
+    #statusMessage {
+      font-size: 1.1rem;
+      margin: 15px auto;
+      padding: 12px 16px;
+      text-align: center;
+      color: #444;
+      font-style: italic;
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      border-left: 4px solid #4CAF50;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    
+    /* Workflow Steps */
+    .workflow-section {
+      margin: 20px 0;
+      padding: 15px;
+      background: #fafafa;
+      border-radius: 8px;
+    }
+    
+    .workflow-steps {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      padding: 0 40px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .workflow-steps::before {
+      content: '';
+      position: absolute;
+      top: 25px;
+      left: 70px;
+      right: 70px;
+      height: 4px;
+      background-color: #ddd;
+      z-index: 0;
+      border-radius: 2px;
+    }
+    
+    .step {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background-color: #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.2rem;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+    }
+    
+    .step.active {
+      background-color: #4CAF50;
+      color: white;
+      box-shadow: 0 0 0 5px rgba(76,175,80,0.3);
+    }
+    
+    .step-label {
+      position: absolute;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #555;
+    }
+    
+    .step.active .step-label {
+      color: #4CAF50;
+    }
+    
+    /* Settings Panel */
+    .settings-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 20px;
+      justify-content: center;
+    }
+    
+    .setting-card {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      min-width: 200px;
+      text-align: center;
+      flex: 1;
+      max-width: 300px;
+    }
+    
+    .setting-card h4 {
+      margin-bottom: 10px;
+      color: #333;
+    }
+    
+    .setting-card select {
+      padding: 8px 12px;
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      background: #f9f9f9;
+    }
+    
+    /* Graph Info Display */
+    #graphInfo {
+      font-size: 1rem;
+      background: #f9f9f9;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    .info-label {
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 5px;
+    }
+    
+    .info-value {
+      font-size: 1.2rem;
+      color: #2c3e50;
+    }
+
+    /* Graph Info Display Styles */
+#graphInfo {
+  display: flex;
+  justify-content: space-around;
+  gap: 20px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+.info-item {
+  background: #f1f4f8;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  text-align: center;
+  width: 120px;
+}
+
+.info-label {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: #555;
+}
+
+.info-value {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #2c3e50;
+}
+
+  </style>
+</head>
+<body>
+  <h1>Graph Coloring Simulation</h1>
+  <div class="container">
+    <!-- Workflow Steps -->
+    <div class="workflow-section">
+      <div class="workflow-steps">
+        <div class="step active" id="step1">
+          1
+          <div class="step-label">Generate Graph</div>
+        </div>
+        <div class="step" id="step2">
+          2
+          <div class="step-label">Customize Layout</div>
+        </div>
+        <div class="step" id="step3">
+          3
+          <div class="step-label">Run Simulation</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Instructions -->
+    <div id="instructions">
+      <h3>How to Use This Simulation</h3>
+      <ul>
+        <li><strong>Step 1:</strong> Enter the number of nodes and click "Generate Graph" to create your graph.</li>
+        <li><strong>Step 2:</strong> Drag nodes to customize the layout before running the simulation.</li>
+        <li><strong>Step 3:</strong> Click "Start Coloring" to run the coloring algorithm on your custom layout.</li>
+        <li>You can reset the layout to its original positions with the "Reset Layout" button.</li>
+      </ul>
+    </div>
+    
+    <!-- Controls to set number of nodes and generate/simulate graph -->
+    <div class="controls-section">
+      <div id="controls">
+        <label for="nodeCount">Number of Nodes:</label>
+        <input type="number" id="nodeCount" value="12" min="3" max="50" />
+        
+        <div class="button-group">
+          <button id="generateButton">Generate Graph</button>
+          <button id="simulateButton" disabled>Start Coloring</button>
+          <button id="resetButton">Reset Layout</button>
+        </div>
+      </div>
+      
+      <!-- Graph info display -->
+      <div id="graphInfo">
+        <div class="info-item">
+          <span class="info-label">Nodes</span>
+          <span class="info-value" id="nodeCountDisplay">0</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Edges</span>
+          <span class="info-value" id="edgeCountDisplay">0</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Graph Type</span>
+          <span class="info-value" id="graphTypeDisplay">-</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Status message for drag action -->
+    <div id="statusMessage">Enter the number of nodes and click "Generate Graph" to begin</div>
+    
+    <!-- Canvas for drawing the graph -->
+    <div class="canvas-container">
+      <canvas id="graphCanvas" width="1000" height="600"></canvas>
+    </div>
+
+    <!-- Display the number of colors used -->
+    <div id="colorCount">Number of colors used: 0</div>
+  </div>
+  
+  <script>
+    // Global configuration & DOM Elements
+    const canvas = document.getElementById("graphCanvas");
+    const ctx = canvas.getContext("2d");
+    const generateButton = document.getElementById("generateButton");
+    const simulateButton = document.getElementById("simulateButton");
+    const resetButton = document.getElementById("resetButton");
+    const colorCountDisplay = document.getElementById("colorCount");
+    const nodeCountInput = document.getElementById("nodeCount");
+    const statusMessage = document.getElementById("statusMessage");
+    const step1 = document.getElementById("step1");
+    const step2 = document.getElementById("step2");
+    const step3 = document.getElementById("step3");
+    const nodeCountDisplay = document.getElementById("nodeCountDisplay");
+    const edgeCountDisplay = document.getElementById("edgeCountDisplay");
+    const graphTypeDisplay = document.getElementById("graphTypeDisplay");
+    
+    // Set canvas dimensions based on its displayed size
+    function resizeCanvas() {
+      const displayWidth = canvas.clientWidth;
+      const displayHeight = canvas.clientHeight;
+      
+      if (canvas.width !== displayWidth || canvas.height !== displayHeight) {
+        canvas.width = displayWidth;
+        canvas.height = displayHeight;
+      }
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+    
+    let NUM_NODES = parseInt(nodeCountInput.value); // Number of nodes from input
+    const NODE_RADIUS = 25;
+    const COLOR_DELAY = 700;         // Delay between coloring steps (ms)
+    const EDGE_PROBABILITY = 0.22875;  // Extra edge probability for incomplete graphs
+    const MAX_EXTRA_EDGES_PER_NODE = 4; // Limit extra edges per node in complete mode
+    
+    // Predefined color palette
+    const colors = [
+      "#e6194B", "#3cb44b", "#ffe119", "#4363d8",
+      "#f58231", "#911eb4", "#46f0f0", "#f032e6",
+      "#bcf60c", "#fabebe", "#42d692", "#bca9f5"
+    ];
+    
+    // Node class definition.
+    class Node {
+      constructor(id, x, y) {
+        this.id = id;
+        this.x = x;
+        this.y = y;
+        this.originalX = x;  // Store original position for reset
+        this.originalY = y;
+        this.neighbors = [];
+        this.color = null;
+      }
+    }
+    
+    let nodes = [];
+    let edges = [];
+    let graphMode = Math.random() < 0.5 ? "incomplete" : "complete";
+    
+    // Drag and drop variables
+    let isDragging = false;
+    let draggedNodeIndex = -1;
+    let simulationRunning = false;
+    let graphGenerated = false;
+    
+    // Helper: Euclidean distance.
+    function distance(x1, y1, x2, y2) {
+      return Math.sqrt((x1 - x2) ** 2 + (y1 - y2) ** 2);
+    }
+    
+    // Helper: Distance from point to line segment.
+    function distancePointToSegment(px, py, ax, ay, bx, by) {
+      const dx = bx - ax;
+      const dy = by - ay;
+      if (dx === 0 && dy === 0) return distance(px, py, ax, ay);
+      const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+      const cx = ax + t * dx;
+      const cy = ay + t * dy;
+      return distance(px, py, cx, cy);
+    }
+    
+    function isEdgeClear(nodeA, nodeB) {
+      for (let k = 0; k < nodes.length; k++) {
+        if (nodes[k] === nodeA || nodes[k] === nodeB) continue;
+        const d = distancePointToSegment(nodes[k].x, nodes[k].y, nodeA.x, nodeA.y, nodeB.x, nodeB.y);
+        if (d < NODE_RADIUS) return false;
+      }
+      return true;
+    }
+    
+    function generateNodes() {
+      nodes = [];
+      const margin = 70;
+      const availableWidth = canvas.width - 2 * margin;
+      const availableHeight = canvas.height - 2 * margin;
+      
+      // Determine the best grid layout based on the canvas aspect ratio
+      const canvasRatio = availableWidth / availableHeight;
+      const targetRatio = canvasRatio;
+      
+      // Calculate rows and columns to approximate the target ratio
+      let nCols = Math.ceil(Math.sqrt(NUM_NODES * targetRatio));
+      let nRows = Math.ceil(NUM_NODES / nCols);
+      
+      // Ensure we have enough cells
+      while (nRows * nCols < NUM_NODES) {
+        nCols++;
+      }
+      
+      const cellWidth = availableWidth / nCols;
+      const cellHeight = availableHeight / nRows;
+      const jitterRange = 0.25 * Math.min(cellWidth, cellHeight);
+      
+      for (let i = 0; i < NUM_NODES; i++) {
+        const row = Math.floor(i / nCols);
+        const col = i % nCols;
+        const baseX = margin + (col + 0.5) * cellWidth;
+        const baseY = margin + (row + 0.5) * cellHeight;
+        const jitterX = (Math.random() * 2 - 1) * jitterRange;
+        const jitterY = (Math.random() * 2 - 1) * jitterRange;
+        const x = baseX + jitterX;
+        const y = baseY + jitterY;
+        nodes.push(new Node(i, x, y));
+      }
+    }
+    
+    // Generate edges: first create a spanning tree, then extra edges with density limitation.
+    function generateEdges() {
+      edges = [];
+      nodes.forEach(node => node.neighbors = []);
+      
+      // Build spanning tree.
+      for (let i = 1; i < nodes.length; i++) {
+        let bestCandidate = -1;
+        let bestDist = Infinity;
+        for (let j = 0; j < i; j++) {
+          const d = distance(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y);
+          if (d < bestDist && isEdgeClear(nodes[i], nodes[j])) {
+            bestDist = d;
+            bestCandidate = j;
+          }
+        }
+        if (bestCandidate === -1) {
+          for (let j = 0; j < i; j++) {
+            const d = distance(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y);
+            if (d < bestDist) {
+              bestDist = d;
+              bestCandidate = j;
+            }
+          }
+        }
+        edges.push([i, bestCandidate]);
+        nodes[i].neighbors.push(bestCandidate);
+        nodes[bestCandidate].neighbors.push(i);
+      }
+      
+      // Add extra edges.
+      if (graphMode === "incomplete") {
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            if (nodes[i].neighbors.includes(j)) continue;
+            if (Math.random() < EDGE_PROBABILITY && isEdgeClear(nodes[i], nodes[j])) {
+              edges.push([i, j]);
+              nodes[i].neighbors.push(j);
+              nodes[j].neighbors.push(i);
+            }
+          }
+        }
+      } else if (graphMode === "complete") {
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            if (nodes[i].neighbors.includes(j)) continue;
+            if (nodes[i].neighbors.length >= MAX_EXTRA_EDGES_PER_NODE || nodes[j].neighbors.length >= MAX_EXTRA_EDGES_PER_NODE)
+              continue;
+            if (isEdgeClear(nodes[i], nodes[j])) {
+              edges.push([i, j]);
+              nodes[i].neighbors.push(j);
+              nodes[j].neighbors.push(i);
+            }
+          }
+        }
+      }
+      
+      // Update edge count display
+      updateGraphInfo();
+    }
+    
+    // Update graph info display
+    function updateGraphInfo() {
+      nodeCountDisplay.textContent = nodes.length;
+      edgeCountDisplay.textContent = edges.length;
+      graphTypeDisplay.textContent = graphMode === "incomplete" ? "Sparse" : "Dense";
+    }
+    
+    // Initialize graph.
+    function initGraph() {
+      NUM_NODES = parseInt(nodeCountInput.value) || 12;
+      generateNodes();
+      generateEdges();
+    }
+    
+    // Draw the graph.
+    function drawGraph() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // If no graph generated yet, show placeholder
+      if (nodes.length === 0) {
+        ctx.fillStyle = "#ccc";
+        ctx.font = "24px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Generate a graph to begin", canvas.width / 2, canvas.height / 2);
+        return;
+      }
+      
+      // Draw edges.
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#888";
+      ctx.lineCap = "round";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.1)";
+      ctx.shadowBlur = 5;
+      edges.forEach(pair => {
+        const nodeA = nodes[pair[0]];
+        const nodeB = nodes[pair[1]];
+        ctx.beginPath();
+        ctx.moveTo(nodeA.x, nodeA.y);
+        ctx.lineTo(nodeB.x, nodeB.y);
+        ctx.stroke();
+      });
+      ctx.shadowColor = "transparent";
+      
+      // Draw nodes.
+      nodes.forEach((node) => {
+        const fillColor = node.color ? node.color : "#ffffff";
+        
+        // Node shadow
+        ctx.shadowColor = "rgba(0, 0, 0, 0.2)";
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetX = 2;
+        ctx.shadowOffsetY = 2;
+        
+        // Node fill with gradient
+        const gradient = ctx.createRadialGradient(node.x, node.y, NODE_RADIUS * 0.3, node.x, node.y, NODE_RADIUS);
+        gradient.addColorStop(0, "#fff");
+        gradient.addColorStop(1, fillColor);
+        
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, NODE_RADIUS, 0, Math.PI * 2);
+        ctx.fillStyle = gradient;
+        ctx.fill();
+        
+        // Node border
+        ctx.shadowColor = "transparent";
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "#444";
+        ctx.stroke();
+        
+        // Node ID
+        ctx.fillStyle = "#000";
+        ctx.font = "bold 16px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(node.id, node.x, node.y);
+      });
+    }
+    
+    // Sleep utility.
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+    
+    // Update workflow step indicators
+    function updateWorkflowSteps(stepNumber) {
+      step1.classList.remove('active');
+      step2.classList.remove('active');
+      step3.classList.remove('active');
+      
+      if (stepNumber === 1) step1.classList.add('active');
+      if (stepNumber === 2) step2.classList.add('active');
+      if (stepNumber === 3) step3.classList.add('active');
+    }
+    
+    // Greedy coloring simulation.
+    async function simulateGraphColoring() {
+      simulationRunning = true;
+      generateButton.disabled = true;
+      simulateButton.disabled = true;
+      resetButton.disabled = true;
+      updateWorkflowSteps(3);
+      statusMessage.textContent = "Simulation in progress... Please wait";
+      
+      nodes.forEach(node => node.color = null);
+      colorCountDisplay.textContent = "Number of colors used: 0";
+      
+      for (let i = 0; i < nodes.length; i++) {
+        const node = nodes[i];
+        const usedColors = new Set();
+        node.neighbors.forEach(neighborIdx => {
+          if (nodes[neighborIdx].color) usedColors.add(nodes[neighborIdx].color);
+        });
+        let assignedColor = null;
+        for (let col of colors) {
+          if (!usedColors.has(col)) {
+            assignedColor = col;
+            break;
+          }
+        }
+        if (!assignedColor) {
+          assignedColor = '#' + Math.floor(Math.random() * 16777215).toString(16);
+        }
+        node.color = assignedColor;
+        drawGraph();
+        await sleep(COLOR_DELAY);
+      }
+      const used = new Set();
+      nodes.forEach(node => {
+        if (node.color) used.add(node.color);
+      });
+      colorCountDisplay.textContent = `Number of colors used: ${used.size}`;
+      
+      generateButton.disabled = false;
+      simulateButton.disabled = false;
+      resetButton.disabled = false;
+      simulationRunning = false;
+      statusMessage.textContent = "Simulation complete! Generate a new graph or modify this one";
+    }
+    
+    // Generate graph on button click
+    generateButton.addEventListener("click", () => {
+      if (simulationRunning) return;
+      
+      // Reset colors and status
+      colorCountDisplay.textContent = "Number of colors used: 0";
+      graphMode = Math.random() < 0.5 ? "incomplete" : "complete";
+      
+      // Generate new graph
+      initGraph();
+      drawGraph();
+      
+      // Update UI
+      graphGenerated = true;
+      simulateButton.disabled = false;
+      updateWorkflowSteps(2);
+      statusMessage.textContent = "Graph generated! You can now drag nodes to customize the layout";
+    });
+    
+    // Mouse event handlers for drag and drop functionality
+    function getMousePos(canvas, evt) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (evt.clientX - rect.left) * (canvas.width / rect.width),
+        y: (evt.clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+    
+    function findNodeUnderMouse(mouseX, mouseY) {
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        const node = nodes[i];
+        const dist = distance(mouseX, mouseY, node.x, node.y);
+        if (dist <= NODE_RADIUS) {
+          return i;
+        }
+      }
+      return -1;
+    }
+    
+    canvas.addEventListener('mousedown', (e) => {
+      if (simulationRunning || !graphGenerated) return;
+      
+      const pos = getMousePos(canvas, e);
+      const nodeIndex = findNodeUnderMouse(pos.x, pos.y);
+      
+      if (nodeIndex !== -1) {
+        isDragging = true;
+        draggedNodeIndex = nodeIndex;
+        statusMessage.textContent = `Dragging node ${nodes[nodeIndex].id}...`;
+        canvas.style.cursor = 'grabbing';
+      }
+    });
+    
+    canvas.addEventListener('mousemove', (e) => {
+      if (!isDragging || simulationRunning || !graphGenerated) return;
+      
+      const pos = getMousePos(canvas, e);
+      
+      // Keep node within canvas boundaries
+      const x = Math.max(NODE_RADIUS, Math.min(canvas.width - NODE_RADIUS, pos.x));
+      const y = Math.max(NODE_RADIUS, Math.min(canvas.height - NODE_RADIUS, pos.y));
+      
+      // Update node position
+      nodes[draggedNodeIndex].x = x;
+      nodes[draggedNodeIndex].y = y;
+      
+      // Redraw graph
+      drawGraph();
+    });
+    
+    function releaseNode() {
+      if (isDragging) {
+        statusMessage.textContent = "Layout customized! Click 'Start Coloring' to run the simulation";
+        canvas.style.cursor = 'grab';
+        isDragging = false;
+        draggedNodeIndex = -1;
+      }
+    }
+    
+    canvas.addEventListener('mouseup', releaseNode);
+    canvas.addEventListener('mouseleave', releaseNode);
+    
+    // Reset node positions to original layout
+    resetButton.addEventListener("click", () => {
+      if (simulationRunning || !graphGenerated) return;
+      
+      nodes.forEach(node => {
+        node.x = node.originalX;
+        node.y = node.originalY;
+        node.color = null;
+      });
+      drawGraph();
+      statusMessage.textContent = "Graph layout reset to original positions";
+      colorCountDisplay.textContent = "Number of colors used: 0";
+    });
+    
+    // Start simulation on button click.
+    simulateButton.addEventListener("click", () => {
+      if (simulationRunning || !graphGenerated) return;
+      simulateGraphColoring();
+    });
+    
+    // Initial setup.
+    updateGraphInfo();
+    drawGraph();
+  </script>
+</body>
+</html>
